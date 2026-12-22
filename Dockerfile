@@ -21,4 +21,4 @@ ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0
 COPY --from=builder --chown=node:node /app ./
 USER node
 EXPOSE 3000
-CMD ["sh", "-c", "./node_modules/.bin/prisma db push --skip-generate && ./node_modules/.bin/prisma db seed && ./node_modules/.bin/next start -H 0.0.0.0"]
+CMD ["sh", "-c", "./node_modules/.bin/prisma db push --skip-generate && ./node_modules/.bin/ts-node ./prisma/seed.ts && ./node_modules/.bin/next start -H 0.0.0.0"]
