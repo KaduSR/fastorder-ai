@@ -3,46 +3,52 @@ import Stripe from "stripe";
 
 import { db } from "@/lib/prisma";
 
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  apiVersion: "2025-02-24.acacia",
-});
+export const runtime = "nodejs";
 
 export const POST = async (request: Request) => {
+  const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+  const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET_KEY;
+
+  if (!stripeSecretKey || !webhookSecret) {
+    return NextResponse.json(
+      { error: "Integração de pagamento indisponível: configure as credenciais do Stripe." },
+      { status: 503 },
+    );
+  }
+
   const signature = request.headers.get("stripe-signature");
   if (!signature) {
-    return NextResponse.error();
+    return NextResponse.json({ error: "Assinatura Stripe ausente." }, { status: 400 });
   }
-  const text = await request.text();
-  const event = stripe.webhooks.constructEvent(
-    text,
-    signature,
-    process.env.STRIPE_WEBHOOK_SECRET_KEY!,
-  );
+
+  const stripe = new Stripe(stripeSecretKey, {
+    apiVersion: "2025-02-24.acacia",
+  });
+
+  let event: Stripe.Event;
+  try {
+    const payload = await request.text();
+    event = stripe.webhooks.constructEvent(payload, signature, webhookSecret);
+  } catch {
+    return NextResponse.json({ error: "Assinatura Stripe inválida." }, { status: 400 });
+  }
+
   if (event.type === "checkout.session.completed") {
     const session = event.data.object;
 
-    // pegar produtos
-    // const sessionWithLineItems = await stripe.checkout.sessions.retrieve(
-    //   event.data.object.id,
-    //   {
-    //     expand: ["line_items"],
-    //   },
-    // );
-    // const lineItems = sessionWithLineItems.line_items;
-
-    // ATUALIZAR PEDIDO
     if (!session.metadata?.orderId) {
-      return NextResponse.error();
+      return NextResponse.json({ error: "Pedido não identificado." }, { status: 400 });
     }
-    console.log(session.metadata);
+
     await db.order.update({
       where: {
-        id: Number(session.metadata?.orderId),
+        id: Number(session.metadata.orderId),
       },
       data: {
         status: "IN_PREPARATION",
       },
     });
   }
+
   return NextResponse.json({ received: true });
 };
