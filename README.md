@@ -1,36 +1,39 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FastOrder AI
 
-## Getting Started
+Aplicação demonstrativa de cardápio digital e pedidos, construída com Next.js 15, React 19, TypeScript, Prisma 6 e PostgreSQL.
 
-First, run the development server:
+## Funcionalidades presentes
+
+- Cardápio por restaurante, com categorias e produtos.
+- Página de detalhes do produto e seleção de quantidade.
+- Sacola no cliente e resumo do pedido.
+- Persistência dos pedidos no PostgreSQL.
+- Seleção entre consumo no local e retirada.
+
+> **Escopo atual:** apesar do nome FastOrder AI, esta versão ainda não possui integração com modelo de IA. O foco funcional é o fluxo de cardápio e pedidos. Os dados do restaurante e dos produtos são demonstrativos.
+
+## Desenvolvimento local
+
+Requisitos: Node.js 22+, npm e PostgreSQL.
 
 ```bash
+cp .env.example .env
+npm ci
+npx prisma db push
+npx prisma db seed
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000). A rota inicial encaminha para o restaurante de demonstração em `/fastorder-demo`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Variáveis de ambiente
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Configure `DATABASE_URL` com a URL do PostgreSQL. Não coloque credenciais reais no repositório.
 
-## Learn More
+## Banco de dados
 
-To learn more about Next.js, take a look at the following resources:
+O seed cria dados apenas quando a tabela de restaurantes está vazia. Ele não apaga cadastros existentes e pode ser executado novamente com segurança básica.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Créditos e uso
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Este projeto é um estudo adaptado a partir de um material educacional da Fullstack Club Educação. Consulte os termos e permissões do material de origem antes de redistribuir ou usar comercialmente. Não representa parceria com marcas exibidas em materiais de referência.
