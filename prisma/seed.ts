@@ -6,12 +6,16 @@ const prismaClient = new PrismaClient();
 
 const main = async () => {
   await prismaClient.$transaction(async (tx: any) => {
-    await tx.restaurant.deleteMany();
+    const existingRestaurants = await tx.restaurant.count();
+    if (existingRestaurants > 0) {
+      console.info("Seed ignorado: já existem restaurantes cadastrados.");
+      return;
+    }
     const restaurant = await tx.restaurant.create({
       data: {
-        name: "FSW Donalds",
-        slug: "fsw-donalds",
-        description: "O melhor fast food do mundo",
+        name: "FastOrder Demo",
+        slug: "fastorder-demo",
+        description: "Cardápio digital de demonstração do FastOrder.",
         avatarImageUrl:
           "https://u9a6wmr3as.ufs.sh/f/jppBrbk0cChQvcNP9rHlEJu1vCY5kLqzjf29HKaeN78Z6pRy",
         coverImageUrl:
@@ -27,7 +31,7 @@ const main = async () => {
     await tx.product.createMany({
       data: [
         {
-          name: "McOferta Média Big Mac Duplo",
+          name: "Combo Burger da Casa",
           description:
             "Quatro hambúrgueres (100% carne bovina), alface americana, queijo fatiado sabor cheddar, molho especial, cebola, picles e pão com gergilim, acompanhamento e bebida.",
           price: 39.9,
@@ -46,7 +50,7 @@ const main = async () => {
           ],
         },
         {
-          name: "Novo Brabo Melt Onion Rings",
+          name: "Combo Onion Rings",
           description:
             "Dois hambúrgueres de carne 100% bovina, méquinese, a exclusiva maionese especial com sabor de carne defumada, onion rings, fatias de bacon, queijo processado sabor cheddar, o delicioso molho lácteo com queijo tipo cheddar tudo isso no pão tipo brioche trazendo uma explosão de sabores pros seus dias de glória! Acompanhamento e Bebida.",
           price: 41.5,
@@ -57,7 +61,7 @@ const main = async () => {
           ingredients: [
             "Pão tipo brioche",
             "Hambúrguer de carne 100% bovina",
-            "Méquinese",
+            "Molho especial",
             "Maionese especial com sabor de carne defumada",
             "Onion rings",
             "Fatias de bacon",
@@ -66,7 +70,7 @@ const main = async () => {
           ],
         },
         {
-          name: "McCrispy Chicken Elite",
+          name: "Combo Frango Crocante",
           description:
             "Composto por pão tipo brioche com batata, molho Honey&Fire, bacon em fatias, alface, tomate, queijo sabor cheddar e carne 100% de peito de frango, temperada e empanada, acompanhamento e bebida.",
           price: 39.9,
@@ -77,7 +81,7 @@ const main = async () => {
           ingredients: [
             "Pão tipo brioche",
             "Batata",
-            "Molho Honey&Fire",
+            "Molho agridoce picante",
             "Bacon em fatias",
             "Alface",
             "Tomate",
@@ -86,7 +90,7 @@ const main = async () => {
           ],
         },
         {
-          name: "Duplo Cheddar McMelt",
+          name: "Combo Duplo Cheddar",
           description:
             "Dois hambúrgueres (100% carne bovina), molho lácteo com queijo tipo cheddar, cebola ao molho shoyu e pão escuro com gergelim, acompanhamento e bebida.",
           price: 36.2,
@@ -112,7 +116,7 @@ const main = async () => {
     await tx.product.createMany({
       data: [
         {
-          name: "Big Mac",
+          name: "Burger da Casa",
           description:
             "Quatro hambúrgueres (100% carne bovina), alface americana, queijo fatiado sabor cheddar, molho especial, cebola, picles e pão com gergilim, acompanhamento e bebida.",
           ingredients: [
@@ -131,13 +135,13 @@ const main = async () => {
           restaurantId: restaurant.id,
         },
         {
-          name: "Duplo Quarterão",
+          name: "Burger Duplo",
           description:
             "Dois hambúrgueres de carne 100% bovina, méquinese, a exclusiva maionese especial com sabor de carne defumada, onion rings, fatias de bacon, queijo processado sabor cheddar, o delicioso molho lácteo com queijo tipo cheddar tudo isso no pão tipo brioche trazendo uma explosão de sabores pros seus dias de glória! Acompanhamento e Bebida.",
           ingredients: [
             "Pão tipo brioche",
             "Hambúrguer de carne 100% bovina",
-            "Méquinese",
+            "Molho especial",
             "Maionese especial com sabor de carne defumada",
             "Onion rings",
             "Fatias de bacon",
@@ -151,13 +155,13 @@ const main = async () => {
           restaurantId: restaurant.id,
         },
         {
-          name: "McMelt",
+          name: "Burger Frango Crocante",
           description:
             "Composto por pão tipo brioche com batata, molho Honey&Fire, bacon em fatias, alface, tomate, queijo sabor cheddar e carne 100% de peito de frango, temperada e empanada, acompanhamento e bebida.",
           ingredients: [
             "Pão tipo brioche",
             "Batata",
-            "Molho Honey&Fire",
+            "Molho agridoce picante",
             "Bacon em fatias",
             "Alface",
             "Tomate",
@@ -171,7 +175,7 @@ const main = async () => {
           restaurantId: restaurant.id,
         },
         {
-          name: "McNífico Bacon",
+          name: "Burger Bacon & Cheddar",
           description:
             "Dois hambúrgueres (100% carne bovina), molho lácteo com queijo tipo cheddar, cebola ao molho shoyu e pão escuro com gergelim, acompanhamento e bebida.",
           ingredients: [
@@ -239,8 +243,8 @@ const main = async () => {
     await tx.product.createMany({
       data: [
         {
-          name: "Coca-cola",
-          description: "Coca-cola gelada para acompanhar seu lanche.",
+          name: "Refrigerante Cola",
+          description: "Refrigerante Cola gelada para acompanhar seu lanche.",
           ingredients: [],
           price: 5.9,
           imageUrl:
@@ -249,8 +253,8 @@ const main = async () => {
           restaurantId: restaurant.id,
         },
         {
-          name: "Fanta Laranja",
-          description: "Fanta Laranja gelada para acompanhar seu lanche.",
+          name: "Refrigerante Laranja",
+          description: "Refrigerante Laranja gelada para acompanhar seu lanche.",
           ingredients: [],
           price: 5.9,
           imageUrl:
@@ -260,7 +264,7 @@ const main = async () => {
         },
         {
           name: "Água Mineral",
-          description: "A bebida favorita do Cristiano Ronaldo.",
+          description: "Água mineral para acompanhar seu pedido.",
           ingredients: [],
           price: 2.9,
           imageUrl:
